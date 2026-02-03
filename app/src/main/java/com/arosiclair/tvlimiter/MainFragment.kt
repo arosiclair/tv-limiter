@@ -1,7 +1,6 @@
 package com.arosiclair.tvlimiter
 
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Handler
@@ -9,9 +8,6 @@ import android.os.Looper
 import android.util.DisplayMetrics
 import android.view.View
 import android.util.Log
-import android.view.Gravity
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.ContextCompat
 import androidx.leanback.app.BackgroundManager
@@ -28,7 +24,6 @@ import androidx.leanback.widget.Row
 import androidx.leanback.widget.RowPresenter
 import com.arosiclair.tvlimiter.data.model.AppInfo
 import com.arosiclair.tvlimiter.data.repository.AppRepository
-import com.arosiclair.tvlimiter.util.UsageStatsHelper
 import java.util.Timer
 import java.util.TimerTask
 
@@ -41,7 +36,6 @@ class MainFragment : BrowseSupportFragment() {
     private var refreshTimer: Timer? = null
 
     private lateinit var appRepository: AppRepository
-    private lateinit var usageStatsHelper: UsageStatsHelper
     private lateinit var rowsAdapter: ArrayObjectAdapter
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -49,7 +43,6 @@ class MainFragment : BrowseSupportFragment() {
         super.onActivityCreated(savedInstanceState)
 
         appRepository = AppRepository(requireContext())
-        usageStatsHelper = UsageStatsHelper(requireContext())
 
         prepareBackgroundManager()
         setupUIElements()
@@ -115,17 +108,6 @@ class MainFragment : BrowseSupportFragment() {
         allApps.forEach { allAppsAdapter.add(it) }
         val allAppsHeader = HeaderItem(1L, getString(R.string.row_all_apps))
         rowsAdapter.add(ListRow(allAppsHeader, allAppsAdapter))
-
-        // Row 3: Settings
-        val settingsPresenter = GridItemPresenter()
-        val settingsAdapter = ArrayObjectAdapter(settingsPresenter)
-
-        if (!usageStatsHelper.hasPermission()) {
-            settingsAdapter.add(getString(R.string.grant_permission))
-        }
-
-        val settingsHeader = HeaderItem(2L, getString(R.string.row_settings))
-        rowsAdapter.add(ListRow(settingsHeader, settingsAdapter))
     }
 
     private fun setupEventListeners() {
@@ -155,26 +137,17 @@ class MainFragment : BrowseSupportFragment() {
             rowViewHolder: RowPresenter.ViewHolder,
             row: Row
         ) {
-            when (item) {
-                is AppInfo -> {
-                    Log.d(TAG, "App clicked: ${item.appName}")
-                    val intent = Intent(requireContext(), DetailsActivity::class.java)
-                    intent.putExtra(DetailsActivity.APP_PACKAGE, item.packageName)
+            if (item is AppInfo) {
+                Log.d(TAG, "App clicked: ${item.appName}")
+                val intent = Intent(requireContext(), DetailsActivity::class.java)
+                intent.putExtra(DetailsActivity.APP_PACKAGE, item.packageName)
 
-                    val bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        requireActivity(),
-                        (itemViewHolder.view as ImageCardView).mainImageView as View,
-                        DetailsActivity.SHARED_ELEMENT_NAME
-                    ).toBundle()
-                    startActivity(intent, bundle)
-                }
-                is String -> {
-                    when (item) {
-                        getString(R.string.grant_permission) -> {
-                            usageStatsHelper.openPermissionSettings()
-                        }
-                    }
-                }
+                val bundle = ActivityOptionsCompat.makeSceneTransitionAnimation(
+                    requireActivity(),
+                    (itemViewHolder.view as ImageCardView).mainImageView as View,
+                    DetailsActivity.SHARED_ELEMENT_NAME
+                ).toBundle()
+                startActivity(intent, bundle)
             }
         }
     }
@@ -190,29 +163,8 @@ class MainFragment : BrowseSupportFragment() {
         }
     }
 
-    private inner class GridItemPresenter : Presenter() {
-        override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
-            val view = TextView(parent.context)
-            view.layoutParams = ViewGroup.LayoutParams(GRID_ITEM_WIDTH, GRID_ITEM_HEIGHT)
-            view.isFocusable = true
-            view.isFocusableInTouchMode = true
-            view.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.default_background))
-            view.setTextColor(Color.WHITE)
-            view.gravity = Gravity.CENTER
-            return ViewHolder(view)
-        }
-
-        override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
-            (viewHolder.view as TextView).text = item as String
-        }
-
-        override fun onUnbindViewHolder(viewHolder: ViewHolder) {}
-    }
-
     companion object {
         private const val TAG = "MainFragment"
-        private const val GRID_ITEM_WIDTH = 200
-        private const val GRID_ITEM_HEIGHT = 200
         private const val REFRESH_INTERVAL_MS = 60000L // Refresh every minute
     }
 }
