@@ -98,7 +98,7 @@ class CardPresenter : Presenter() {
 
     companion object {
         private const val TAG = "CardPresenter"
-        private const val CARD_WIDTH = 176
-        private const val CARD_HEIGHT = 176
+        private const val CARD_WIDTH = 450
+        private const val CARD_HEIGHT = 300
     }
 }
