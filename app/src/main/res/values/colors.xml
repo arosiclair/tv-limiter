@@ -5,4 +5,10 @@
     <color name="search_opaque">#ffaa3f</color>
     <color name="selected_background">#ffaa3f</color>
     <color name="default_background">#3d3d3d</color>
+
+    <!-- Usage status colors -->
+    <color name="usage_low">#2E7D32</color>
+    <color name="usage_medium">#F9A825</color>
+    <color name="usage_high">#EF6C00</color>
+    <color name="usage_over">#C62828</color>
 </resources>

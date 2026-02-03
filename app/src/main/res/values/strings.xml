@@ -1,19 +1,25 @@
 <resources>
     <string name="app_name">TV Limiter</string>
-    <string name="browse_title">Videos by Your Company</string>
-    <string name="related_movies">Related Videos</string>
-    <string name="grid_view">Grid View</string>
-    <string name="error_fragment">Error Fragment</string>
-    <string name="personal_settings">Personal Settings</string>
-    <string name="watch_trailer_1">Watch trailer</string>
-    <string name="watch_trailer_2">FREE</string>
-    <string name="rent_1">Rent By Day</string>
-    <string name="rent_2">From $1.99</string>
-    <string name="buy_1">Buy and Own</string>
-    <string name="buy_2">AT $9.99</string>
-    <string name="movie">Movie</string>
+    <string name="browse_title">TV Time Limiter</string>
 
-    <!-- Error messages -->
-    <string name="error_fragment_message">An error occurred</string>
-    <string name="dismiss_error">Dismiss</string>
+    <!-- Row headers -->
+    <string name="row_apps_with_limits">Apps with Limits</string>
+    <string name="row_all_apps">All Apps</string>
+    <string name="row_settings">Settings</string>
+
+    <!-- Settings options -->
+    <string name="grant_permission">Grant Usage Permission</string>
+    <string name="refresh_apps">Refresh Apps</string>
+
+    <!-- App details -->
+    <string name="no_limit">No Limit</string>
+    <string name="launch_app">Launch App</string>
+    <string name="current_status">Current Status</string>
+
+    <!-- Time limit labels -->
+    <string name="time_limit_30m">30m</string>
+    <string name="time_limit_1h">1h</string>
+    <string name="time_limit_2h">2h</string>
+    <string name="time_limit_3h">3h</string>
+    <string name="time_limit_4h">4h</string>
 </resources>

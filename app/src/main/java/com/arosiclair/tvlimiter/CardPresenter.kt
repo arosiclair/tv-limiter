@@ -1,82 +1,104 @@
 package com.arosiclair.tvlimiter
 
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import androidx.leanback.widget.ImageCardView
 import androidx.leanback.widget.Presenter
 import androidx.core.content.ContextCompat
 import android.util.Log
 import android.view.ViewGroup
+import com.arosiclair.tvlimiter.data.model.AppInfo
+import com.arosiclair.tvlimiter.util.TimeFormatter
 
-import com.bumptech.glide.Glide
-import kotlin.properties.Delegates
-
-/**
- * A CardPresenter is used to generate Views and bind Objects to them on demand.
- * It contains an ImageCardView.
- */
 class CardPresenter : Presenter() {
     private var mDefaultCardImage: Drawable? = null
-    private var sSelectedBackgroundColor: Int by Delegates.notNull()
-    private var sDefaultBackgroundColor: Int by Delegates.notNull()
+    private var sSelectedBackgroundColor: Int = 0
+    private var sDefaultBackgroundColor: Int = 0
 
-    override fun onCreateViewHolder(parent: ViewGroup): Presenter.ViewHolder {
+    override fun onCreateViewHolder(parent: ViewGroup): ViewHolder {
         Log.d(TAG, "onCreateViewHolder")
 
         sDefaultBackgroundColor = ContextCompat.getColor(parent.context, R.color.default_background)
-        sSelectedBackgroundColor =
-            ContextCompat.getColor(parent.context, R.color.selected_background)
-        mDefaultCardImage = ContextCompat.getDrawable(parent.context, R.drawable.movie)
+        sSelectedBackgroundColor = ContextCompat.getColor(parent.context, R.color.selected_background)
+        mDefaultCardImage = ContextCompat.getDrawable(parent.context, R.drawable.app_icon_your_company)
 
         val cardView = object : ImageCardView(parent.context) {
             override fun setSelected(selected: Boolean) {
-                updateCardBackgroundColor(this, selected)
+                updateCardBackgroundColor(this, selected, null)
                 super.setSelected(selected)
             }
         }
 
         cardView.isFocusable = true
         cardView.isFocusableInTouchMode = true
-        updateCardBackgroundColor(cardView, false)
-        return Presenter.ViewHolder(cardView)
+        updateCardBackgroundColor(cardView, false, null)
+        return ViewHolder(cardView)
     }
 
-    override fun onBindViewHolder(viewHolder: Presenter.ViewHolder, item: Any) {
-        val movie = item as Movie
+    override fun onBindViewHolder(viewHolder: ViewHolder, item: Any?) {
         val cardView = viewHolder.view as ImageCardView
-
         Log.d(TAG, "onBindViewHolder")
-        if (movie.cardImageUrl != null) {
-            cardView.titleText = movie.title
-            cardView.contentText = movie.studio
-            cardView.setMainImageDimensions(CARD_WIDTH, CARD_HEIGHT)
-            Glide.with(viewHolder.view.context)
-                .load(movie.cardImageUrl)
-                .centerCrop()
-                .error(mDefaultCardImage)
-                .into(cardView.mainImageView)
+
+        when (item) {
+            is AppInfo -> bindAppInfo(cardView, item)
+            null -> Log.w(TAG, "Item is null")
+            else -> Log.w(TAG, "Unknown item type: ${item.javaClass}")
         }
     }
 
-    override fun onUnbindViewHolder(viewHolder: Presenter.ViewHolder) {
+    private fun bindAppInfo(cardView: ImageCardView, appInfo: AppInfo) {
+        cardView.titleText = appInfo.appName
+
+        // Set content text based on whether there's a time limit
+        cardView.contentText = if (appInfo.hasTimeLimit) {
+            val remaining = appInfo.remainingTimeMs ?: 0
+            "Remaining: ${TimeFormatter.formatDuration(remaining)}"
+        } else {
+            "Used: ${TimeFormatter.formatDuration(appInfo.usageTimeMs)}"
+        }
+
+        cardView.setMainImageDimensions(CARD_WIDTH, CARD_HEIGHT)
+
+        // Set app icon
+        if (appInfo.icon != null) {
+            cardView.mainImage = appInfo.icon
+        } else {
+            cardView.mainImage = mDefaultCardImage
+        }
+
+        // Update background color based on usage percentage
+        updateCardBackgroundColor(cardView, cardView.isSelected, appInfo)
+    }
+
+    override fun onUnbindViewHolder(viewHolder: ViewHolder) {
         Log.d(TAG, "onUnbindViewHolder")
         val cardView = viewHolder.view as ImageCardView
-        // Remove references to images so that the garbage collector can free up memory
         cardView.badgeImage = null
         cardView.mainImage = null
     }
 
-    private fun updateCardBackgroundColor(view: ImageCardView, selected: Boolean) {
-        val color = if (selected) sSelectedBackgroundColor else sDefaultBackgroundColor
-        // Both background colors should be set because the view"s background is temporarily visible
-        // during animations.
+    private fun updateCardBackgroundColor(view: ImageCardView, selected: Boolean, appInfo: AppInfo?) {
+        val color = when {
+            selected -> sSelectedBackgroundColor
+            appInfo?.hasTimeLimit == true -> getUsageColor(appInfo.usagePercentage)
+            else -> sDefaultBackgroundColor
+        }
         view.setBackgroundColor(color)
         view.setInfoAreaBackgroundColor(color)
     }
 
-    companion object {
-        private val TAG = "CardPresenter"
+    private fun getUsageColor(percentage: Float): Int {
+        return when {
+            percentage >= 100f -> Color.parseColor("#C62828") // Red - over limit
+            percentage >= 80f -> Color.parseColor("#EF6C00")  // Orange - almost at limit
+            percentage >= 50f -> Color.parseColor("#F9A825")  // Yellow - halfway
+            else -> Color.parseColor("#2E7D32")               // Green - plenty of time
+        }
+    }
 
-        private val CARD_WIDTH = 313
-        private val CARD_HEIGHT = 176
+    companion object {
+        private const val TAG = "CardPresenter"
+        private const val CARD_WIDTH = 176
+        private const val CARD_HEIGHT = 176
     }
 }
