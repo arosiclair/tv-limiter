@@ -12,7 +12,6 @@ import android.util.Log
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.ContextCompat
 import androidx.leanback.app.BackgroundManager
@@ -124,7 +123,6 @@ class MainFragment : BrowseSupportFragment() {
         if (!usageStatsHelper.hasPermission()) {
             settingsAdapter.add(getString(R.string.grant_permission))
         }
-        settingsAdapter.add(getString(R.string.refresh_apps))
 
         val settingsHeader = HeaderItem(2L, getString(R.string.row_settings))
         rowsAdapter.add(ListRow(settingsHeader, settingsAdapter))
@@ -174,10 +172,6 @@ class MainFragment : BrowseSupportFragment() {
                     when (item) {
                         getString(R.string.grant_permission) -> {
                             usageStatsHelper.openPermissionSettings()
-                        }
-                        getString(R.string.refresh_apps) -> {
-                            refreshData()
-                            Toast.makeText(requireContext(), "Refreshed", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
