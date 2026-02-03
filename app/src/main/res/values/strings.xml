@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">TV Limiter</string>
-    <string name="browse_title">TV Time Limiter</string>
+    <string name="browse_title">TV Limiter</string>
 
     <!-- Row headers -->
     <string name="row_apps_with_limits">Apps with Limits</string>
